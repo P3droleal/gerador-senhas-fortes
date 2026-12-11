@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Gerador de senhas fortes da Nexus Cybersecurity: crie senhas aleatórias e frases-senha seguras, copie com um clique e entenda o que torna uma senha realmente forte." />
+    <link rel="icon" href="data:," />
+    <title>Gerador de Senhas Fortes — Nexus Cybersecurity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f4f6f8;
+        --bg-deep: #e9edf1;
+        --surface: #ffffff;
+        --surface-2: #eef2f5;
+        --ink: #10181f;
+        --ink-2: #43525e;
+        --ink-3: #6b7c88;
+        --line: #d3dce2;
+        --accent: #0b7285;
+        --accent-strong: #095e6e;
+        --accent-soft: #e0f2f5;
+        --good: #1c7c43;
+        --warn: #b7791f;
+        --bad: #c92a2a;
+        --code-bg: #10181f;
+        --code-ink: #d9f4e3;
+        --shadow: 0 10px 30px rgba(16, 24, 31, .08);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1116;
+          --bg-deep: #070b0f;
+          --surface: #121b22;
+          --surface-2: #18242e;
+          --ink: #e8eef2;
+          --ink-2: #a9bac4;
+          --ink-3: #71858f;
+          --line: #26343f;
+          --accent: #2bc4dd;
+          --accent-strong: #5fd6ea;
+          --accent-soft: #0e2a33;
+          --good: #51cf8a;
+          --warn: #f0c35c;
+          --bad: #ff8787;
+          --code-bg: #05080a;
+          --code-ink: #a9f0c1;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Topo ---------- */
+      header.topo {
+        background: var(--bg-deep);
+        border-bottom: 1px solid var(--line);
+      }
+      .topo-inner { padding: 44px 0 36px; }
+      .marca {
+        display: flex; align-items: center; gap: 12px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: .82rem; letter-spacing: .14em; text-transform: uppercase;
+        color: var(--accent-strong); font-weight: 600;
+      }
+      .marca .ponto { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); flex: none; }
+      h1 {
+        font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+        font-size: clamp(2.3rem, 6vw, 3.6rem);
+        line-height: 1.05; margin: 18px 0 14px; font-weight: 700;
+        letter-spacing: -.01em;
+      }
+      h1 .destaque { color: var(--accent-strong); }
+      .subtitulo { font-size: 1.08rem; color: var(--ink-2); max-width: 640px; margin: 0; }
+      .assinatura { margin-top: 18px; font-size: .95rem; color: var(--ink-3); }
+      .assinatura strong { color: var(--ink); }
+
+      /* ---------- Gerador ---------- */
+      .gerador {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-top: -6px;
+        padding: 26px;
+      }
+      .abas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+      .aba {
+        font: inherit; font-weight: 600; font-size: .95rem;
+        padding: 10px 18px; min-height: 44px;
+        border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink-2); cursor: pointer;
+      }
+      .aba[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .aba[aria-selected="true"] { color: #06222b; } }
+
+      .saida {
+        background: var(--code-bg);
+        border-radius: 10px;
+        padding: 18px 18px 14px;
+      }
+      .saida-rotulo {
+        font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+        letter-spacing: .14em; text-transform: uppercase; color: #7d94a3; margin: 0 0 6px;
+      }
+      .senha-texto {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+        font-weight: 600; color: var(--code-ink);
+        word-break: break-all; line-height: 1.45; margin: 0; min-height: 2.2em;
+      }
+      .saida-acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .btn {
+        font: inherit; font-weight: 600; font-size: .98rem;
+        border-radius: 10px; border: 1px solid transparent;
+        padding: 11px 22px; min-height: 48px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 9px;
+      }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+      .btn-primario { background: var(--accent); color: #fff; }
+      .btn-primario:hover { background: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .btn-primario { color: #06222b; } .btn-primario:hover { color: #06222b; } }
+      .btn-secundario { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn-secundario:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .btn:focus-visible, .aba:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .copiado { font-size: .92rem; color: var(--good); font-weight: 600; align-self: center; min-height: 1.4em; }
+
+      /* Medidor de força */
+      .medidor { margin-top: 22px; }
+      .medidor-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .medidor-rotulo { font-weight: 600; font-size: .95rem; }
+      .medidor-valor { font-family: "IBM Plex Mono", monospace; font-size: .88rem; color: var(--ink-2); }
+      .barra { height: 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
+      .barra-preenchimento { height: 100%; width: 0%; border-radius: 99px; background: var(--bad); transition: width .35s ease, background-color .35s ease; }
+      .medidor-detalhe { font-size: .9rem; color: var(--ink-2); margin: 8px 0 0; }
+
+      /* Opções */
+      .opcoes { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; }
+      .campo-tamanho { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+      .campo-tamanho label { font-weight: 600; }
+      .campo-tamanho input[type="range"] { flex: 1 1 220px; accent-color: var(--accent); min-height: 36px; }
+      .campo-tamanho input[type="number"] {
+        width: 84px; font: inherit; font-family: "IBM Plex Mono", monospace; font-weight: 600;
+        padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); text-align: center;
+      }
+      .alternativas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 22px; margin-top: 18px; }
+      .alternativa {
+        display: flex; align-items: center; gap: 12px;
+        padding: 10px 4px; min-height: 48px; cursor: pointer; font-size: .98rem;
+      }
+      .alternativa input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+      .interruptor {
+        width: 46px; height: 26px; border-radius: 99px; flex: none;
+        background: var(--surface-2); border: 1px solid var(--line); position: relative;
+        transition: background-color .2s ease;
+      }
+      .interruptor::after {
+        content: ""; position: absolute; top: 2px; left: 2px;
+        width: 20px; height: 20px; border-radius: 50%;
+        background: var(--ink-3); transition: transform .2s ease, background-color .2s ease;
+      }
+      .alternativa input:checked + .interruptor { background: var(--accent); border-color: var(--accent); }
+      .alternativa input:checked + .interruptor::after { transform: translateX(20px); background: #fff; }
+      .alternativa input:focus-visible + .interruptor { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .alternativa .exemplo { font-family: "IBM Plex Mono", monospace; font-size: .82rem; color: var(--ink-3); display: block; }
+      .aviso-opcoes { color: var(--bad); font-size: .92rem; font-weight: 600; margin: 10px 0 0; min-height: 1.4em; }
+      .painel[hidden] { display: none; }
+
+      /* ---------- Seções ---------- */
+      section.bloco { padding: 52px 0 8px; }
+      h2 {
+        font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+        font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0 0 10px; line-height: 1.15;
+      }
+      .intro { color: var(--ink-2); max-width: 680px; margin: 0 0 26px; }
+
+      .pilares { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+      .pilar {
+        display: grid; grid-template-columns: 64px 1fr; gap: 6px 20px;
+        padding: 22px 0; border-bottom: 1px solid var(--line);
+      }
+      .pilar .numero {
+        font-family: "IBM Plex Mono", monospace; font-size: 1.5rem; font-weight: 600;
+        color: var(--accent-strong); line-height: 1.2;
+      }
+      .pilar h3 { margin: 0 0 6px; font-size: 1.12rem; }
+      .pilar p { margin: 0; color: var(--ink-2); max-width: 640px; }
+      .pilar code, p code, li code {
+        font-family: "IBM Plex Mono", monospace; font-size: .88em;
+        background: var(--accent-soft); padding: 1px 6px; border-radius: 5px;
+      }
+
+      .comparativo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+      @media (max-width: 640px) { .comparativo { grid-template-columns: 1fr; } }
+      .exemplo-senha {
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px; background: var(--surface);
+      }
+      .exemplo-senha.fraca { border-top: 4px solid var(--bad); }
+      .exemplo-senha.forte { border-top: 4px solid var(--good); }
+      .exemplo-senha .tag { font-family: "IBM Plex Mono", monospace; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+      .exemplo-senha.fraca .tag { color: var(--bad); }
+      .exemplo-senha.forte .tag { color: var(--good); }
+      .exemplo-senha .valor { font-family: "IBM Plex Mono", monospace; font-size: 1.15rem; font-weight: 600; word-break: break-all; margin: 10px 0; }
+      .exemplo-senha p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+
+      .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+      @media (max-width: 760px) { .duas-colunas { grid-template-columns: 1fr; } }
+      .painel-texto {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 24px;
+      }
+      .painel-texto h3 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+      .painel-texto ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
+      .painel-texto li { margin-bottom: 9px; }
+      .painel-texto li:last-child { margin-bottom: 0; }
+      .painel-texto strong { color: var(--ink); }
+
+      /* Analisador */
+      .analisador {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px;
+      }
+      .analisador .linha-entrada { display: flex; gap: 10px; flex-wrap: wrap; }
+      .analisador input[type="text"], .analisador input[type="password"] {
+        flex: 1 1 260px; font: inherit; font-family: "IBM Plex Mono", monospace;
+        padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--ink); min-height: 48px;
+      }
+      .resultado-analise { margin-top: 18px; }
+      .resultado-analise:empty { margin-top: 0; }
+      .sugestoes { margin: 12px 0 0; padding-left: 20px; color: var(--ink-2); }
+      .sugestoes li { margin-bottom: 6px; }
+      .ok-msg { color: var(--good); font-weight: 600; margin: 12px 0 0; }
+      .nota { font-size: .9rem; color: var(--ink-3); margin-top: 14px; }
+
+      /* GitHub */
+      .github {
+        background: var(--code-bg); color: #dbe7ee; border-radius: var(--radius);
+        padding: 28px; margin-bottom: 8px;
+      }
+      .github h2 { color: #fff; }
+      .github p { color: #a9bac4; max-width: 660px; }
+      .github ol { color: #c6d5de; padding-left: 22px; max-width: 660px; }
+      .github li { margin-bottom: 8px; }
+      .github code { font-family: "IBM Plex Mono", monospace; background: #16222b; color: #a9f0c1; padding: 1px 6px; border-radius: 5px; font-size: .9em; }
+      .github .btn-secundario { color: #fff; border-color: #3a4c59; margin-top: 10px; }
+      .github .btn-secundario:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+      footer {
+        border-top: 1px solid var(--line); margin-top: 56px;
+        padding: 26px 0 34px; color: var(--ink-3); font-size: .92rem;
+      }
+      footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      footer strong { color: var(--ink); }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .barra-preenchimento, .interruptor, .interruptor::after { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="wrap topo-inner">
+        <p class="marca"><span class="ponto" aria-hidden="true"></span> Nexus Cybersecurity</p>
+        <h1>Gerador de <span class="destaque">senhas fortes</span></h1>
+        <p class="subtitulo">Crie uma senha aleatória e segura em segundos, copie com um clique e entenda — sem complicação — o que faz uma senha resistir a ataques de verdade.</p>
+        <p class="assinatura">Ferramenta gratuita criada por <strong>Pedro Leal</strong></p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ============ GERADOR ============ -->
+      <div class="gerador" style="margin-top:28px;">
+        <div class="abas" role="tablist" aria-label="Tipo de senha">
+          <button class="aba" role="tab" id="aba-senha" aria-selected="true" aria-controls="painel-senha">Senha aleatória</button>
+          <button class="aba" role="tab" id="aba-frase" aria-selected="false" aria-controls="painel-frase">Frase-senha</button>
+        </div>
+
+        <div class="saida">
+          <p class="saida-rotulo">Sua senha gerada</p>
+          <p class="senha-texto" id="senhaSaida" aria-live="polite">…</p>
+          <div class="saida-acoes">
+            <button class="btn btn-primario" id="btnGerar" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              Gerar nova senha
+            </button>
+            <button class="btn btn-secundario" id="btnCopiar" type="button" style="color:#e8eef2;border-color:#3a4c59;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar senha
+            </button>
+            <span class="copiado" id="msgCopiado" role="status"></span>
+          </div>
+        </div>
+
+        <div class="medidor" aria-live="polite">
+          <div class="medidor-topo">
+            <span class="medidor-rotulo">Força da senha: <span id="forcaRotulo">—</span></span>
+            <span class="medidor-valor" id="forcaBits">—</span>
+          </div>
+          <div class="barra" role="progressbar" aria-label="Força da senha" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraAria">
+            <div class="barra-preenchimento" id="barraPreenchimento"></div>
+          </div>
+          <p class="medidor-detalhe" id="forcaDetalhe"></p>
+        </div>
+
+        <!-- Painel: senha aleatória -->
+        <div class="painel opcoes" id="painel-senha" role="tabpanel" aria-labelledby="aba-senha">
+          <div class="campo-tamanho">
+            <label for="tamanhoRange">Comprimento da senha</label>
+            <input type="range" id="tamanhoRange" min="8" max="64" step="1" value="16" />
+            <input type="number" id="tamanhoNumero" min="8" max="64" step="1" value="16" aria-label="Comprimento em caracteres" />
+            <span style="color:var(--ink-3);font-size:.92rem;">caracteres</span>
+          </div>
+          <div class="alternativas">
+            <label class="alternativa">
+              <input type="checkbox" id="optMaiusculas" checked />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Letras maiúsculas <span class="exemplo">ABC…</span></span>
+            </label>
+            <label class="alternativa">
+              <input type="checkbox" id="optMinusculas" checked />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Letras minúsculas <span class="exemplo">abc…</span></span>
+            </label>
+            <label class="alternativa">
+              <input type="checkbox" id="optNumeros" checked />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Números <span class="exemplo">123…</span></span>
+            </label>
+            <label class="alternativa">
+              <input type="checkbox" id="optSimbolos" checked />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Símbolos <span class="exemplo">!@#$…</span></span>
+            </label>
+            <label class="alternativa">
+              <input type="checkbox" id="optSemConfusos" />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Evitar caracteres confusos <span class="exemplo">sem 0 O 1 l I</span></span>
+            </label>
+          </div>
+          <p class="aviso-opcoes" id="avisoOpcoes" role="alert"></p>
+        </div>
+
+        <!-- Painel: frase-senha -->
+        <div class="painel opcoes" id="painel-frase" role="tabpanel" aria-labelledby="aba-frase" hidden>
+          <div class="campo-tamanho">
+            <label for="palavrasRange">Quantidade de palavras</label>
+            <input type="range" id="palavrasRange" min="3" max="8" step="1" value="5" />
+            <input type="number" id="palavrasNumero" min="3" max="8" step="1" value="5" aria-label="Quantidade de palavras" />
+            <span style="color:var(--ink-3);font-size:.92rem;">palavras</span>
+          </div>
+          <div class="alternativas">
+            <label class="alternativa">
+              <input type="checkbox" id="optFraseNumero" checked />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Adicionar um número <span class="exemplo">…-casa-7</span></span>
+            </label>
+            <label class="alternativa">
+              <input type="checkbox" id="optFraseMaiuscula" checked />
+              <span class="interruptor" aria-hidden="true"></span>
+              <span>Primeira letra maiúscula <span class="exemplo">Rio-casa-sol</span></span>
+            </label>
+          </div>
+          <p style="color:var(--ink-2);font-size:.95rem;margin:14px 0 0;">A frase-senha junta palavras aleatórias em uma sequência longa. Ela é fácil de memorizar e, por ser longa, é muito difícil de adivinhar — desde que as palavras sejam escolhidas ao acaso, como este gerador faz.</p>
+        </div>
+      </div>
+
+      <!-- ============ O QUE TORNA UMA SENHA FORTE ============ -->
+      <section class="bloco" aria-labelledby="titulo-forte">
+        <h2 id="titulo-forte">O que torna uma senha forte?</h2>
+        <p class="intro">Uma senha forte não é uma senha “complicada de decorar”. Ela é uma senha que um computador levaria tempo demais tentando adivinhar. Quatro fatores decidem isso:</p>
+
+        <div class="pilares">
+          <div class="pilar">
+            <span class="numero" aria-hidden="true">01</span>
+            <div>
+              <h3>Comprimento é o fator mais importante</h3>
+              <p>Cada caractere a mais multiplica o número de combinações possíveis. Uma senha de 8 caracteres pode ser testada por inteiro em pouco tempo; uma de 16 caracteres tem combinações demais para qualquer tentativa de força bruta. Por isso, o mínimo recomendado hoje é <strong>12 caracteres</strong> — e 16 ou mais é ainda melhor.</p>
+            </div>
+          </div>
+          <div class="pilar">
+            <span class="numero" aria-hidden="true">02</span>
+            <div>
+              <h3>Variedade de caracteres</h3>
+              <p>Misturar maiúsculas, minúsculas, números e símbolos aumenta o “alfabeto” de cada posição da senha. Com apenas letras minúsculas, cada caractere tem 26 possibilidades; com todos os tipos juntos, como na configuração padrão deste gerador, são 83 possibilidades por posição. Mais possibilidades por posição = mais combinações no total.</p>
+            </div>
+          </div>
+          <div class="pilar">
+            <span class="numero" aria-hidden="true">03</span>
+            <div>
+              <h3>Aleatoriedade de verdade</h3>
+              <p>Senhas criadas “de cabeça” seguem padrões: uma palavra, um número no final, a primeira letra maiúscula. Programas de ataque testam exatamente esses padrões primeiro. Uma senha forte é gerada ao acaso, sem palavra reconhecível e sem padrão — é o que este gerador faz, usando o gerador de números aleatórios seguro do próprio navegador (<code>crypto.getRandomValues</code>).</p>
+            </div>
+          </div>
+          <div class="pilar">
+            <span class="numero" aria-hidden="true">04</span>
+            <div>
+              <h3>Uma senha diferente para cada conta</h3>
+              <p>Quando um site vaza dados, criminosos testam automaticamente o e-mail e a senha vazados em outros serviços — isso se chama <em>credential stuffing</em>. Se você repete a mesma senha, um único vazamento abre todas as suas contas. Senha única por conta limita o estrago a um serviço só.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="comparativo" style="margin-top:26px;">
+          <div class="exemplo-senha fraca">
+            <span class="tag">Senha fraca</span>
+            <p class="valor">pedro123</p>
+            <p>Curta, só com letras minúsculas e números em sequência, e ainda contém um nome. Está entre os primeiros padrões que qualquer ataque de força bruta ou de dicionário testa.</p>
+          </div>
+          <div class="exemplo-senha forte">
+            <span class="tag">Senha forte</span>
+            <p class="valor">K7#vQ2!mZp9$xL4w</p>
+            <p>16 caracteres aleatórios com os quatro tipos de caracteres. Não contém palavra, nome nem padrão — só resta ao atacante testar combinação por combinação, o que é inviável.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ EVITAR / BOAS PRÁTICAS ============ -->
+      <section class="bloco" aria-labelledby="titulo-praticas">
+        <h2 id="titulo-praticas">O que evitar e o que fazer</h2>
+        <p class="intro">Gerar a senha é só metade do trabalho. Guardar e usar do jeito certo é a outra metade.</p>
+        <div class="duas-colunas">
+          <div class="painel-texto">
+            <h3>O que evitar</h3>
+            <ul>
+              <li><strong>Dados pessoais:</strong> nome, data de nascimento, nome de filhos, pets ou times — são as primeiras tentativas de quem conhece você.</li>
+              <li><strong>Sequências e repetições:</strong> <code>123456</code>, <code>abcdef</code>, <code>qwerty</code> e <code>aaaaaa</code> aparecem no topo de toda lista de senhas vazadas.</li>
+              <li><strong>Palavras de dicionário:</strong> uma palavra sozinha, mesmo com um número no fim (<code>futebol10</code>), cai em ataques de dicionário.</li>
+              <li><strong>Reutilizar a mesma senha</strong> em mais de um site ou aplicativo.</li>
+              <li><strong>Anotar em papel ou em bloco de notas</strong> sem proteção, ou enviar a senha por mensagem para outras pessoas.</li>
+              <li><strong>Trocas óbvias:</strong> substituir letras por símbolos parecidos (<code>s3nh@</code>) é um truque que os programas de ataque já conhecem.</li>
+            </ul>
+          </div>
+          <div class="painel-texto">
+            <h3>Boas práticas</h3>
+            <ul>
+              <li><strong>Use um gerenciador de senhas:</strong> ele guarda senhas únicas e longas por você, e você só precisa decorar uma senha-mestra forte.</li>
+              <li><strong>Ative a verificação em duas etapas (2FA)</strong> em tudo que permitir: mesmo que a senha vaze, a conta continua protegida pelo segundo fator.</li>
+              <li><strong>Prefira frases-senha</strong> onde você precisa digitar com frequência: 4 ou 5 palavras aleatórias são longas e memorizáveis.</li>
+              <li><strong>Desconfie de páginas de login</strong> recebidas por link: golpe de phishing rouba mais senhas do que força bruta. Digite o endereço do site você mesmo.</li>
+              <li><strong>Troque a senha ao sinal de vazamento</strong> ou se você a compartilhou com alguém. Fora isso, senha forte e única não precisa de troca periódica.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ANALISADOR ============ -->
+      <section class="bloco" aria-labelledby="titulo-analisador">
+        <h2 id="titulo-analisador">Teste a força de uma senha</h2>
+        <p class="intro">Digite uma senha abaixo para ver a análise dela: comprimento, tipos de caracteres, padrões fracos e sugestões de melhoria. Use senhas de exemplo ou uma que você esteja pensando em criar — a análise acontece no seu navegador, nada é enviado para lugar nenhum.</p>
+        <div class="analisador">
+          <div class="linha-entrada">
+            <input type="password" id="entradaAnalise" placeholder="Digite uma senha para analisar…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Senha para analisar" />
+            <button class="btn btn-secundario" id="btnMostrar" type="button" aria-pressed="false">Mostrar</button>
+            <button class="btn btn-primario" id="btnAnalisar" type="button">Analisar</button>
+          </div>
+          <div class="resultado-analise" id="resultadoAnalise" aria-live="polite"></div>
+          <p class="nota">A estimativa de tempo usa como referência um ataque de força bruta muito rápido (10 bilhões de tentativas por segundo). É uma conta teórica para comparar senhas entre si — ataques reais variam conforme o site e as proteções dele.</p>
+        </div>
+      </section>
+
+      <!-- ============ GITHUB ============ -->
+      <section class="bloco" aria-labelledby="titulo-github">
+        <div class="github">
+          <h2 id="titulo-github">Este projeto no GitHub</h2>
+          <p>Esta página é um único arquivo <code>index.html</code>, sem servidor e sem dependências: o gerador roda inteiro no navegador de quem abre. Para publicar a sua cópia:</p>
+          <ol>
+            <li>Crie um repositório novo no GitHub, por exemplo <code>gerador-de-senhas-fortes</code>.</li>
+            <li>Envie este <code>index.html</code> e o <code>README.md</code> para o repositório.</li>
+            <li>No repositório, vá em <strong>Settings → Pages</strong> e, em “Branch”, escolha <code>main</code> e a pasta <code>/ (root)</code>.</li>
+            <li>Em alguns minutos o site fica no ar em <code>seu-usuario.github.io/gerador-de-senhas-fortes</code>.</li>
+          </ol>
+          <button class="btn btn-secundario" id="btnReadme" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            Baixar o README.md do projeto
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span><strong>Nexus Cybersecurity</strong> — Gerador de senhas fortes</span>
+        <span>Criado por <strong>Pedro Leal</strong></span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Conjuntos de caracteres ---------- */
+        var CONJUNTOS = {
+          maiusculas: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+          minusculas: "abcdefghijklmnopqrstuvwxyz",
+          numeros: "0123456789",
+          simbolos: "!@#$%&*()-_=+[]{}<>?/"
+        };
+        var CONFUSOS = /[0O1lI|]/g;
+
+        var PALAVRAS = [
+          "rio", "montanha", "casa", "jardim", "livro", "ponte", "nuvem", "estrela",
+          "oceano", "floresta", "janela", "estrada", "farol", "ilha", "vento", "pedra",
+          "campo", "lago", "praia", "torre", "mapa", "trem", "barco", "fogueira",
+          "caverna", "deserto", "cachoeira", "vale", "colina", "porto", "mercado", "biblioteca",
+          "castelo", "aldeia", "horta", "pomar", "trilha", "mirante", "enseada", "planicie",
+          "sol", "lua", "chuva", "neve", "trovao", "aurora", "horizonte", "cometa",
+          "abelha", "coruja", "lobo", "cavalo", "peixe", "borboleta", "tartaruga", "falcão".normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+          "guitarra", "violino", "tambor", "flauta", "piano", "sino", "vela", "chave",
+          "espelho", "relogio", "cadeira", "mesa", "caderno", "caneta", "mochila", "tesouro",
+          "bairro", "cidade", "avenida", "esquina", "parque", "museu", "teatro", "cinema",
+          "escola", "hospital", "farmacia", "padaria", "feira", "loja", "oficina", "garagem",
+          "quintal", "varanda", "telhado", "portao", "corredor", "escada", "elevador", "sotao",
+          "cozinha", "banheiro", "quarto", "sala", "armario", "gaveta", "tapete", "cortina",
+          "lampada", "tomada", "telefone", "computador", "teclado", "mouse", "monitor", "impressora",
+          "bicicleta", "onibus", "aviao", "moto", "carro", "caminhao", "helicoptero", "submarino",
+          "banana", "maca", "laranja", "uva", "morango", "abacaxi", "manga", "limao",
+          "cenoura", "batata", "tomate", "cebola", "alho", "arroz", "feijao", "milho",
+          "cafe", "leite", "queijo", "pao", "bolo", "sopa", "salada", "peixe",
+          "cachorro", "gato", "passaro", "pato", "galinha", "vaca", "porco", "ovelha",
+          "formiga", "aranha", "cobra", "jacare", "elefante", "girafa", "zebra", "leao",
+          "tigre", "urso", "raposa", "coelho", "esquilo", "baleia", "tubarao", "golfinho",
+          "rosa", "margarida", "girassol", "tulipa", "orquidea", "lirio", "jasmim", "violeta",
+          "arvore", "folha", "raiz", "tronco", "galho", "semente", "fruta", "flor",
+          "pedreiro", "medico", "professor", "cozinheiro", "motorista", "pintor", "cantor", "ator",
+          "verao", "inverno", "outono", "primavera", "amanha", "ontem", "hoje", "semana",
+          "janeiro", "fevereiro", "marco", "abril", "maio", "junho", "agosto", "setembro",
+          "segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo", "feriado",
+          "anel", "colar", "brinco", "pulseira", "oculos", "chapeu", "luva", "cachecol",
+          "camisa", "calca", "vestido", "saia", "sapato", "tenis", "meia", "casaco",
+          "martelo", "serrote", "prego", "parafuso", "furadeira", "alicate", "enxada", "andaime"
+        ];
+
+        /* ---------- Utilidades seguras ---------- */
+        function indiceAleatorio(maximo) {
+          // Rejection sampling: evita viés de módulo ao sortear o índice.
+          var limite = Math.floor(4294967296 / maximo) * maximo;
+          var arr = new Uint32Array(1);
+          var valor;
+          do {
+            crypto.getRandomValues(arr);
+            valor = arr[0];
+          } while (valor >= limite);
+          return valor % maximo;
+        }
+        function embaralhar(texto) {
+          var a = texto.split("");
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = indiceAleatorio(i + 1);
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+          }
+          return a.join("");
+        }
+        function formatarTempo(segundos) {
+          function unidade(valor, singular, plural) {
+            return "cerca de " + valor + " " + (valor === 1 ? singular : plural);
+          }
+          if (!isFinite(segundos) || segundos > 3.15e18) return "mais de 100 bilhões de anos (inviável na prática)";
+          if (segundos < 1) return "instantâneo";
+          if (segundos < 60) return unidade(Math.max(1, Math.round(segundos)), "segundo", "segundos");
+          if (segundos < 3600) return unidade(Math.round(segundos / 60), "minuto", "minutos");
+          if (segundos < 86400) return unidade(Math.round(segundos / 3600), "hora", "horas");
+          if (segundos < 31557600) return unidade(Math.round(segundos / 86400), "dia", "dias");
+          var anos = segundos / 31557600;
+          if (anos < 1000) return unidade(Math.round(anos), "ano", "anos");
+          if (anos < 1e6) return "cerca de " + Math.round(anos / 1000) + " mil anos";
+          if (anos < 1e9) return "cerca de " + Math.round(anos / 1e6) + " milhões de anos";
+          return "cerca de " + Math.round(anos / 1e9) + " bilhões de anos";
+        }
+        function classificar(entropia) {
+          if (entropia < 28) return { rotulo: "Muito fraca", cor: "var(--bad)", pct: 12 };
+          if (entropia < 36) return { rotulo: "Fraca", cor: "var(--bad)", pct: 28 };
+          if (entropia < 60) return { rotulo: "Razoável", cor: "var(--warn)", pct: 50 };
+          if (entropia < 80) return { rotulo: "Forte", cor: "var(--good)", pct: 72 };
+          if (entropia < 128) return { rotulo: "Muito forte", cor: "var(--good)", pct: 88 };
+          return { rotulo: "Excelente", cor: "var(--good)", pct: 100 };
+        }
+        function mostrarForca(entropia, combinacoesTexto) {
+          var c = classificar(entropia);
+          document.getElementById("forcaRotulo").textContent = c.rotulo;
+          document.getElementById("forcaRotulo").style.color = c.cor;
+          document.getElementById("forcaBits").textContent = Math.round(entropia) + " bits de entropia";
+          var barra = document.getElementById("barraPreenchimento");
+          barra.style.width = c.pct + "%";
+          barra.style.backgroundColor = c.cor;
+          document.getElementById("barraAria").setAttribute("aria-valuenow", c.pct);
+          var tentativas = Math.pow(2, entropia) / 2; // média: metade das combinações
+          var segundos = tentativas / 1e10; // 10 bilhões de tentativas por segundo
+          document.getElementById("forcaDetalhe").textContent =
+            combinacoesTexto + " Em um ataque de força bruta muito rápido (10 bilhões de tentativas por segundo), " +
+            "quebrá-la levaria, em média, " + formatarTempo(segundos) + ".";
+        }
+
+        /* ---------- Estado / elementos ---------- */
+        var modo = "senha";
+        var saida = document.getElementById("senhaSaida");
+        var aviso = document.getElementById("avisoOpcoes");
+        var el = function (id) { return document.getElementById(id); };
+
+        /* ---------- Geração: senha aleatória ---------- */
+        function conjuntosAtivos() {
+          var lista = [];
+          if (el("optMaiusculas").checked) lista.push(CONJUNTOS.maiusculas);
+          if (el("optMinusculas").checked) lista.push(CONJUNTOS.minusculas);
+          if (el("optNumeros").checked) lista.push(CONJUNTOS.numeros);
+          if (el("optSimbolos").checked) lista.push(CONJUNTOS.simbolos);
+          if (el("optSemConfusos").checked) {
+            lista = lista.map(function (c) { return c.replace(CONFUSOS, ""); });
+          }
+          return lista.filter(function (c) { return c.length > 0; });
+        }
+        function gerarSenha() {
+          var tamanho = parseInt(el("tamanhoNumero").value, 10) || 16;
+          var conjuntos = conjuntosAtivos();
+          if (conjuntos.length === 0) {
+            aviso.textContent = "Selecione pelo menos um tipo de caractere para gerar a senha.";
+            return;
+          }
+          aviso.textContent = "";
+          var todos = conjuntos.join("");
+          var senha = "";
+          // Garante pelo menos um caractere de cada tipo escolhido.
+          conjuntos.forEach(function (c) { senha += c.charAt(indiceAleatorio(c.length)); });
+          while (senha.length < tamanho) senha += todos.charAt(indiceAleatorio(todos.length));
+          senha = embaralhar(senha.slice(0, tamanho));
+          saida.textContent = senha;
+          var entropia = tamanho * Math.log2(todos.length);
+          mostrarForca(entropia, "São " + tamanho + " caracteres sorteados entre " + todos.length + " símbolos possíveis.");
+        }
+
+        /* ---------- Geração: frase-senha ---------- */
+        function gerarFrase() {
+          var qtd = parseInt(el("palavrasNumero").value, 10) || 4;
+          var palavras = [];
+          for (var i = 0; i < qtd; i++) palavras.push(PALAVRAS[indiceAleatorio(PALAVRAS.length)]);
+          if (el("optFraseMaiuscula").checked) {
+            palavras = palavras.map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); });
+          }
+          var frase = palavras.join("-");
+          var tamanhoPool = Math.log2(PALAVRAS.length) * qtd;
+          if (el("optFraseNumero").checked) {
+            frase += "-" + indiceAleatorio(100);
+            tamanhoPool += Math.log2(100);
+          }
+          saida.textContent = frase;
+          mostrarForca(tamanhoPool, "São " + qtd + " palavras sorteadas de uma lista de " + PALAVRAS.length + " palavras.");
+        }
+
+        function gerar() {
+          if (modo === "senha") gerarSenha(); else gerarFrase();
+          el("msgCopiado").textContent = "";
+        }
+
+        /* ---------- Abas ---------- */
+        function trocarModo(novo) {
+          modo = novo;
+          el("aba-senha").setAttribute("aria-selected", novo === "senha" ? "true" : "false");
+          el("aba-frase").setAttribute("aria-selected", novo === "frase" ? "true" : "false");
+          el("painel-senha").hidden = novo !== "senha";
+          el("painel-frase").hidden = novo !== "frase";
+          gerar();
+        }
+        el("aba-senha").addEventListener("click", function () { trocarModo("senha"); });
+        el("aba-frase").addEventListener("click", function () { trocarModo("frase"); });
+
+        /* ---------- Controles ---------- */
+        function sincronizar(rangeId, numeroId) {
+          var r = el(rangeId), n = el(numeroId);
+          r.addEventListener("input", function () { n.value = r.value; gerar(); });
+          n.addEventListener("input", function () {
+            var v = parseInt(n.value, 10);
+            if (!isNaN(v)) { v = Math.max(parseInt(r.min, 10), Math.min(parseInt(r.max, 10), v)); r.value = v; }
+            gerar();
+          });
+          n.addEventListener("change", function () {
+            var v = parseInt(n.value, 10);
+            if (isNaN(v)) { n.value = r.value; return; }
+            n.value = Math.max(parseInt(r.min, 10), Math.min(parseInt(r.max, 10), v));
+            r.value = n.value; gerar();
+          });
+        }
+        sincronizar("tamanhoRange", "tamanhoNumero");
+        sincronizar("palavrasRange", "palavrasNumero");
+        ["optMaiusculas", "optMinusculas", "optNumeros", "optSimbolos", "optSemConfusos", "optFraseNumero", "optFraseMaiuscula"]
+          .forEach(function (id) { el(id).addEventListener("change", gerar); });
+
+        el("btnGerar").addEventListener("click", gerar);
+
+        /* ---------- Copiar ---------- */
+        el("btnCopiar").addEventListener("click", function () {
+          var texto = saida.textContent;
+          var msg = el("msgCopiado");
+          function ok() { msg.textContent = "Senha copiada!"; }
+          function falhou() { msg.textContent = "Não foi possível copiar automaticamente — selecione a senha e copie manualmente."; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(ok, function () { copiaManual(texto) ? ok() : falhou(); });
+          } else {
+            copiaManual(texto) ? ok() : falhou();
+          }
+          setTimeout(function () { msg.textContent = ""; }, 4000);
+        });
+        function copiaManual(texto) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = texto;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+          } catch (e) { return false; }
+        }
+
+        /* ---------- Analisador ---------- */
+        var COMUNS = ["123456", "123456789", "12345", "senha", "senha123", "password", "qwerty", "111111", "abc123", "admin", "brasil", "futebol", "123123", "000000", "mudar123", "teste123"];
+        el("btnMostrar").addEventListener("click", function () {
+          var entrada = el("entradaAnalise");
+          var mostrar = entrada.type === "password";
+          entrada.type = mostrar ? "text" : "password";
+          this.textContent = mostrar ? "Ocultar" : "Mostrar";
+          this.setAttribute("aria-pressed", mostrar ? "true" : "false");
+        });
+        el("btnAnalisar").addEventListener("click", analisar);
+        el("entradaAnalise").addEventListener("keydown", function (e) { if (e.key === "Enter") analisar(); });
+
+        function analisar() {
+          var s = el("entradaAnalise").value;
+          var caixa = el("resultadoAnalise");
+          if (!s) {
+            caixa.innerHTML = "";
+            var p = document.createElement("p");
+            p.className = "ok-msg"; p.style.color = "var(--bad)";
+            p.textContent = "Digite uma senha no campo acima para ver a análise.";
+            caixa.appendChild(p);
+            return;
+          }
+          var pool = 0;
+          var temMin = /[a-z]/.test(s), temMai = /[A-Z]/.test(s), temNum = /[0-9]/.test(s), temSim = /[^a-zA-Z0-9]/.test(s);
+          if (temMin) pool += 26;
+          if (temMai) pool += 26;
+          if (temNum) pool += 10;
+          if (temSim) pool += 32;
+          var entropia = pool > 0 ? s.length * Math.log2(pool) : 0;
+          var c = classificar(entropia);
+          var sugestoes = [];
+          if (s.length < 12) sugestoes.push("Aumente o comprimento: o recomendado é pelo menos 12 caracteres — 16 ou mais é o ideal.");
+          if (!temMai) sugestoes.push("Adicione letras maiúsculas.");
+          if (!temMin) sugestoes.push("Adicione letras minúsculas.");
+          if (!temNum) sugestoes.push("Adicione números.");
+          if (!temSim) sugestoes.push("Adicione símbolos, como ! @ # $ %.");
+          if (/(.)\1\1/.test(s)) sugestoes.push("Evite repetir o mesmo caractere três ou mais vezes seguidas.");
+          if (/012|123|234|345|456|567|678|789|abc|bcd|cde|def|qwe|wer|asd|sdf/i.test(s)) sugestoes.push("Evite sequências do teclado ou do alfabeto (123, abc, qwerty…): são testadas logo no início de um ataque.");
+          if (/(19|20)\d{2}/.test(s)) sugestoes.push("Evite anos e datas: são fáceis de adivinhar e muito usados em senhas.");
+          if (COMUNS.indexOf(s.toLowerCase()) !== -1) sugestoes.push("Esta senha está entre as mais usadas do mundo e aparece em listas de vazamentos. Não a use em nenhuma conta.");
+          if (sugestoes.length === 0 && entropia >= 60) sugestoes = [];
+
+          caixa.innerHTML = "";
+          var topo = document.createElement("div");
+          topo.className = "medidor-topo";
+          var rot = document.createElement("span");
+          rot.className = "medidor-rotulo";
+          rot.textContent = "Resultado: ";
+          var forte = document.createElement("span");
+          forte.textContent = c.rotulo; forte.style.color = c.cor;
+          rot.appendChild(forte);
+          var bits = document.createElement("span");
+          bits.className = "medidor-valor";
+          bits.textContent = Math.round(entropia) + " bits de entropia · " + s.length + " caracteres";
+          topo.appendChild(rot); topo.appendChild(bits);
+          caixa.appendChild(topo);
+
+          var barraWrap = document.createElement("div");
+          barraWrap.className = "barra";
+          var fill = document.createElement("div");
+          fill.className = "barra-preenchimento";
+          fill.style.width = c.pct + "%"; fill.style.backgroundColor = c.cor;
+          barraWrap.appendChild(fill);
+          caixa.appendChild(barraWrap);
+
+          var tempo = document.createElement("p");
+          tempo.className = "medidor-detalhe";
+          tempo.textContent = "Em força bruta muito rápida (10 bilhões de tentativas por segundo), levaria em média " +
+            formatarTempo(Math.pow(2, entropia) / 2 / 1e10) + " para quebrar.";
+          caixa.appendChild(tempo);
+
+          if (sugestoes.length > 0) {
+            var ul = document.createElement("ul");
+            ul.className = "sugestoes";
+            sugestoes.forEach(function (t) {
+              var li = document.createElement("li"); li.textContent = t; ul.appendChild(li);
+            });
+            caixa.appendChild(ul);
+          } else {
+            var ok = document.createElement("p");
+            ok.className = "ok-msg";
+            ok.textContent = "Boa! Nenhum problema óbvio encontrado. Lembre de usar esta senha em uma conta só e ativar a verificação em duas etapas.";
+            caixa.appendChild(ok);
+          }
+        }
+
+        /* ---------- README para download ---------- */
+        el("btnReadme").addEventListener("click", function () {
+          var readme = [
+            "# Gerador de Senhas Fortes",
+            "",
+            "Ferramenta web gratuita para gerar senhas aleatórias e frases-senha seguras,",
+            "com medidor de força, analisador de senhas e um guia direto sobre o que torna",
+            "uma senha forte.",
+            "",
+            "Um projeto da **Nexus Cybersecurity**, criado por **Pedro Leal**.",
+            "",
+            "## O que a página faz",
+            "",
+            "- Gera senhas aleatórias com comprimento de 8 a 64 caracteres",
+            "- Permite escolher maiúsculas, minúsculas, números e símbolos",
+            "- Opção de evitar caracteres confusos (0, O, 1, l, I)",
+            "- Modo frase-senha: palavras aleatórias em português, fáceis de memorizar",
+            "- Botão de copiar com um clique",
+            "- Medidor de força com entropia em bits e estimativa de tempo de força bruta",
+            "- Analisador: testa uma senha e mostra sugestões de melhoria",
+            "- Explica comprimento, variedade, aleatoriedade e senhas únicas por conta",
+            "",
+            "## Como funciona",
+            "",
+            "A geração usa `crypto.getRandomValues`, o gerador de números aleatórios",
+            "seguro do navegador, com amostragem por rejeição para não enviesar o sorteio.",
+            "Tudo roda no navegador de quem abre a página: não há servidor e nenhuma",
+            "senha é enviada ou salva.",
+            "",
+            "## Como publicar no GitHub Pages",
+            "",
+            "1. Crie um repositório e envie `index.html` e este `README.md`.",
+            "2. Vá em **Settings → Pages**.",
+            "3. Em \"Branch\", escolha `main` e a pasta `/ (root)`.",
+            "4. Aguarde alguns minutos e acesse `seu-usuario.github.io/nome-do-repositorio`.",
+            "",
+            "## Tecnologias",
+            "",
+            "- HTML, CSS e JavaScript em um único arquivo, sem dependências",
+            ""
+          ].join("\n");
+          var blob = new Blob([readme], { type: "text/markdown;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = "README.md";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        });
+
+        /* ---------- Primeira geração ---------- */
+        gerar();
+      })();
+    </script>
+  </body>
+</html>
